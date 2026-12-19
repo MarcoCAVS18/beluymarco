@@ -12,7 +12,7 @@ import { useExportCSV } from '../hooks/useExportCSV';
 import { useQuickSend } from '../hooks/useQuickSend';
 import { SECTORS, STATUS_META, ACTIVE_STATUSES, countryName, statusMeta, displayPlace } from '../data/sectors';
 import { countryStats } from '../utils/stats';
-import { isRecentlyAdded } from '../data/constants';
+import { isRecentlyAdded, FARM_CATEGORIES, getFarmCategory } from '../data/constants';
 import { normalizeText } from '../utils/geo';
 
 const PAGE = 40;
@@ -48,10 +48,24 @@ const CompaniesView = ({ sector, setSector, filters, setFilters, onOpenCompany }
     () => items.filter((c) => (filters.showHidden ? c.hidden : !c.hidden) && matchesSearch(c, q)),
     [items, q, filters.showHidden]
   );
-  const byCountry = useMemo(
-    () => (filters.country ? base.filter((c) => (c.country || 'XX') === filters.country) : base),
-    [base, filters.country]
-  );
+  const byCountry = useMemo(() => {
+    let list = filters.country ? base.filter((c) => (c.country || 'XX') === filters.country) : base;
+    // Farm: filtro por categoría (almendras, azúcar, agencias...)
+    if (sector === 'farm' && filters.category) list = list.filter((c) => getFarmCategory(c.category).id === filters.category);
+    return list;
+  }, [base, filters.country, filters.category, sector]);
+
+  // Farm: cuántas empresas hay por categoría (sobre lo visible, sin el filtro de categoría)
+  const categoryCounts = useMemo(() => {
+    if (sector !== 'farm') return {};
+    const acc = {};
+    for (const c of base) {
+      if (filters.country && (c.country || 'XX') !== filters.country) continue;
+      const id = getFarmCategory(c.category).id;
+      acc[id] = (acc[id] || 0) + 1;
+    }
+    return acc;
+  }, [base, filters.country, sector]);
   const filtered = useMemo(
     () => (filters.status ? byCountry.filter((c) => c.status === filters.status) : byCountry),
     [byCountry, filters.status]
@@ -76,7 +90,7 @@ const CompaniesView = ({ sector, setSector, filters, setFilters, onOpenCompany }
 
   // Al cambiar filtros vuelve al principio; al cambiar de rubro sale del modo selección
   // (se resetea durante el render, sin efecto)
-  const listKey = `${sector}|${filters.search}|${filters.country}|${filters.status}|${filters.showHidden}|${chosen.join()}`;
+  const listKey = `${sector}|${filters.search}|${filters.country}|${filters.status}|${filters.category}|${filters.showHidden}|${chosen.join()}`;
   const [prevListKey, setPrevListKey] = useState(listKey);
   const [prevSector, setPrevSector] = useState(sector);
   if (listKey !== prevListKey) {
@@ -235,6 +249,18 @@ const CompaniesView = ({ sector, setSector, filters, setFilters, onOpenCompany }
             })}
           </div>
 
+          {/* Farm: categorías */}
+          {sector === 'farm' && Object.keys(categoryCounts).length > 0 && (
+            <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              {FARM_CATEGORIES.filter((cat) => categoryCounts[cat.id]).map((cat) => (
+                <Chip key={cat.id} active={filters.category === cat.id} onClick={() => set({ category: filters.category === cat.id ? null : cat.id })}>
+                  <span>{cat.emoji}</span>
+                  {cat.label} <Count n={categoryCounts[cat.id]} />
+                </Chip>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center justify-between text-sm text-muted">
             <span>
               {filtered.length.toLocaleString('es')} {filtered.length === 1 ? 'empresa' : 'empresas'}
@@ -255,7 +281,7 @@ const CompaniesView = ({ sector, setSector, filters, setFilters, onOpenCompany }
               Cargando {chosenTotal.toLocaleString('es')} empresas...
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyState search={filters.search} onClear={() => set({ search: '', country: null, status: null })} />
+            <EmptyState search={filters.search} onClear={() => set({ search: '', country: null, status: null, category: null })} />
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
               {filtered.slice(0, visible).map((c) => (
@@ -384,6 +410,7 @@ const CompanyCard = ({ company: c, sector, selecting, selected, onClick, childre
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="font-semibold truncate">{c.name}</span>
+          {sector === 'farm' && <FarmBadge category={c.category} />}
           {isRecentlyAdded(c.createdAt) && (
             <span className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase bg-green-50 text-green-700">Nueva</span>
           )}
@@ -405,6 +432,16 @@ const CompanyCard = ({ company: c, sector, selecting, selected, onClick, childre
       <StatusPill status={c.status} className="shrink-0" />
       {children}
     </div>
+  );
+};
+
+// Farm: categoría de la empresa ("Agencia" para las de labour hire)
+const FarmBadge = ({ category }) => {
+  const cat = getFarmCategory(category);
+  return (
+    <span className={`shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${cat.pill}`} title={cat.label}>
+      {cat.emoji} {cat.id === 'labour-hire' ? 'Agencia' : cat.label}
+    </span>
   );
 };
 

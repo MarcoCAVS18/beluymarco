@@ -18,6 +18,8 @@ export const useExportCSV = () => {
       ? ['Name', 'Email', 'Location', 'Country', 'Harvest Start', 'Notes']
       : sector === 'kyc'
         ? ['Name', 'Email', 'Apply URL', 'Location', 'Country', 'Segment', 'Notes']
+        : sector === 'farm'
+        ? ['Name', 'Category', 'Email', 'Website', 'Location', 'Country', 'Season', 'Notes']
         : ['Name', 'Email', 'Location', 'Country', 'Season', 'Notes'];
 
     // Helper to escape CSV values
@@ -51,6 +53,17 @@ export const useExportCSV = () => {
               escapeCSV(item.harvestStart),
               escapeCSV(item.notes)
             ]
+          : sector === 'farm'
+            ? [
+                escapeCSV(item.name),
+                escapeCSV(item.category),
+                escapeCSV(item.email),
+                escapeCSV(item.website),
+                escapeCSV(item.location),
+                escapeCSV(item.country),
+                escapeCSV(item.season),
+                escapeCSV(item.notes)
+              ]
           : sector === 'kyc'
             ? [
                 escapeCSV(item.name),

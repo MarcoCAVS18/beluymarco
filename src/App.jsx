@@ -22,7 +22,7 @@ const MapView = lazy(() => import('./components/MapView'));
 const AdminView = lazy(() => import('./components/AdminView'));
 
 const TABS = ['home', 'companies', 'map', 'resources', 'admin'];
-const EMPTY_FILTERS = { search: '', country: null, status: null, showHidden: false, mode: 'list' };
+const EMPTY_FILTERS = { search: '', country: null, status: null, category: null, showHidden: false, mode: 'list' };
 
 // Recuerda la última pestaña y rubro en el navegador (comodidad, no es crítico)
 const remembered = (key, allowed, fallback) => {

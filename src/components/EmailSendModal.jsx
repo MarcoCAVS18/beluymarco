@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2, Send, Check, AlertCircle, Paperclip } from 'lucide-react';
 import Sheet from './ui/Sheet';
 import { personalizeGreeting } from '../utils/emailUtils';
+import { getTemplateKey } from '../data/constants';
 import { composeEmail } from '../services/quickSend';
 import { sendAs } from '../services/mailer';
 import { useAuth } from '../hooks/useAuth';
@@ -21,7 +22,9 @@ const EmailSendModal = ({ isOpen, company, sector, onClose, onSent }) => {
   const [sent, setSent] = useState(false);
   const [attachResumes, setAttachResumes] = useState(true);
 
-  const subjectOptions = resources.subjects.filter((s) => s.sector === sector);
+  const templateKey = getTemplateKey(sector, company);
+  const keyed = resources.subjects.filter((s) => s.sector === templateKey);
+  const subjectOptions = keyed.length ? keyed : resources.subjects.filter((s) => s.sector === sector);
   const sectorResumes = resources.resumesFor(sector);
   const loadingTemplate = resources.loading;
 

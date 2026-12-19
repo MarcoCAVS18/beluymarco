@@ -13,8 +13,8 @@ import crypto from 'crypto';
 
 const LOOKUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const COLLECTIONS = { winery: 'wineries', housekeeping: 'housekeeping', kyc: 'kyc' };
-const SEASON_FIELD = { winery: 'harvestStart', housekeeping: 'season', kyc: 'segment' };
+const COLLECTIONS = { winery: 'wineries', farm: 'farms', housekeeping: 'housekeeping', kyc: 'kyc' };
+const SEASON_FIELD = { winery: 'harvestStart', farm: 'season', housekeeping: 'season', kyc: 'segment' };
 const CACHE_MS = 10 * 60 * 1000; // lo leído se reusa 10 min entre todos los invitados
 const RATE_LIMIT = 60; // pedidos por minuto por usuario (por instancia)
 
@@ -104,6 +104,10 @@ const publicCompany = (sector, f) => {
     createdAt: decode(f.createdAt) || null,
   };
   if (sector === 'kyc') out.applyUrl = decode(f.applyUrl) || '';
+  if (sector === 'farm') {
+    out.category = decode(f.category) || 'other';
+    out.website = decode(f.website) || '';
+  }
   if (typeof decode(f.lat) === 'number' && typeof decode(f.lng) === 'number') {
     out.lat = decode(f.lat);
     out.lng = decode(f.lng);

@@ -299,6 +299,26 @@ const ResourcesView = ({ sector, setSector }) => {
         />
       </div>
 
+      {/* Farm: asuntos y email aparte para las agencias de labour hire */}
+      {sector === 'farm' && (
+        <>
+          <SubjectsSection sector="farm-agency" />
+          <div>
+            <h3 className="text-xl font-semibold mb-1 flex items-center gap-2">
+              <Mail size={20} className="text-primary" /> Email para agencias (labour hire)
+            </h3>
+            <p className="text-sm text-muted mb-4">Se usa solo al escribirle a empresas de la categoría Agencias. Si está vacío, se usa el de Farm.</p>
+            <CopyBlock
+              title="Template para agencias"
+              hint={isAdmin ? null : TEMPLATE_HINT}
+              placeholder={'Hi {company} Team,\n\nWe are available for farm placements anywhere...\n\n{firma}'}
+              text={templates['farm-agency']?.email || ''}
+              onTextChange={(t) => saveTemplate('farm-agency', 'email', t)}
+            />
+          </div>
+        </>
+      )}
+
       <div>
         <h3 className="text-xl font-semibold mb-4">Cover letter</h3>
         <CopyBlock

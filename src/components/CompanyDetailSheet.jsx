@@ -5,7 +5,7 @@ import CountryFlag from './CountryFlag';
 import CountrySelect from './CountrySelect';
 import { useData } from '../hooks/useFirebaseData';
 import { SECTORS, STATUS_META, countryName, statusMeta, displayPlace } from '../data/sectors';
-import { isRecentlyAdded } from '../data/constants';
+import { isRecentlyAdded, FARM_CATEGORIES, getFarmCategory } from '../data/constants';
 
 const inputClass =
   'w-full px-4 py-2.5 bg-surface border border-line rounded-xl text-sm outline-none focus:border-primary focus:bg-card transition-colors';
@@ -26,6 +26,8 @@ const formFrom = (c, sector) => ({
   country: c?.country || '',
   season: c?.[SECTORS[sector].seasonField] || '',
   applyUrl: c?.applyUrl || '',
+  category: c?.category || '',
+  website: c?.website || '',
   notes: c?.notes || '',
 });
 
@@ -88,6 +90,8 @@ const CompanyDetailSheet = ({ company, sector, onClose, onSendEmail }) => {
     if (form.country !== original.country) updates.country = form.country;
     if (form.season !== original.season) updates[meta.seasonField] = form.season;
     if (sector === 'kyc' && form.applyUrl !== original.applyUrl) updates.applyUrl = form.applyUrl;
+    if (sector === 'farm' && form.category !== original.category) updates.category = form.category;
+    if (sector === 'farm' && form.website !== original.website) updates.website = form.website;
     if (form.notes !== original.notes) updates.notes = form.notes;
     if (!Object.keys(updates).length) return;
     try {
@@ -271,6 +275,28 @@ const CompanyDetailSheet = ({ company, sector, onClose, onSendEmail }) => {
               <Field label={meta.seasonLabel}>
                 <input type="text" value={form.season} onChange={set('season')} placeholder={meta.seasonPlaceholder} className={inputClass} />
               </Field>
+              {sector === 'farm' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Field label="Categoría">
+                    <select value={form.category} onChange={set('category')} className={inputClass}>
+                      <option value="">—</option>
+                      {FARM_CATEGORIES.map((cat) => (
+                        <option key={cat.id} value={cat.id}>{cat.emoji} {cat.label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Sitio web">
+                    <div className="flex gap-2">
+                      <input type="url" value={form.website} onChange={set('website')} placeholder="https://..." className={inputClass} />
+                      {form.website && (
+                        <a href={form.website} target="_blank" rel="noopener noreferrer" className="shrink-0 w-11 flex items-center justify-center rounded-xl bg-surface text-farm" aria-label="Abrir sitio web">
+                          <ExternalLink size={16} />
+                        </a>
+                      )}
+                    </div>
+                  </Field>
+                </div>
+              )}
               <Field label="Notas">
                 <textarea value={form.notes} onChange={set('notes')} rows={3} placeholder="¿Respondieron? ¿Qué dijeron?" className={`${inputClass} resize-none`} />
               </Field>
@@ -286,6 +312,19 @@ const CompanyDetailSheet = ({ company, sector, onClose, onSendEmail }) => {
                   label="Link de aplicación"
                   value={
                     <a href={company.applyUrl} target="_blank" rel="noopener noreferrer" className="text-kyc inline-flex items-center gap-1">
+                      Abrir <ExternalLink size={13} />
+                    </a>
+                  }
+                />
+              )}
+              {sector === 'farm' && (
+                <InfoRow label="Categoría" value={`${getFarmCategory(company.category).emoji} ${getFarmCategory(company.category).label}`} />
+              )}
+              {sector === 'farm' && company.website && (
+                <InfoRow
+                  label="Sitio web"
+                  value={
+                    <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-farm inline-flex items-center gap-1">
                       Abrir <ExternalLink size={13} />
                     </a>
                   }

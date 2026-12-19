@@ -5,8 +5,9 @@ import CountrySelect from './CountrySelect';
 import SectorToggle from './SectorToggle';
 import { useData } from '../hooks/useFirebaseData';
 import { SECTORS, STATUS_META, statusMeta } from '../data/sectors';
+import { FARM_CATEGORIES } from '../data/constants';
 
-const EMPTY = { name: '', email: '', location: '', country: '', season: '', applyUrl: '', status: 'Pending', notes: '' };
+const EMPTY = { name: '', email: '', location: '', country: '', season: '', applyUrl: '', category: '', website: '', status: 'Pending', notes: '' };
 
 const inputClass =
   'w-full px-4 py-2.5 bg-surface border border-line rounded-xl text-sm outline-none focus:border-primary focus:bg-card transition-colors';
@@ -64,6 +65,10 @@ const CreateCompanyModal = ({ isOpen, onClose, sector: initialSector, onCreated 
         [meta.seasonField]: form.season.trim(),
       };
       if (sector === 'kyc') data.applyUrl = form.applyUrl.trim();
+      if (sector === 'farm') {
+        data.category = form.category || 'other';
+        data.website = form.website.trim();
+      }
 
       const created = await create(sector, data);
       onCreated?.(sector, created);
@@ -122,6 +127,21 @@ const CreateCompanyModal = ({ isOpen, onClose, sector: initialSector, onCreated 
         <Field label={meta.seasonLabel}>
           <input type="text" value={form.season} onChange={set('season')} placeholder={meta.seasonPlaceholder} className={inputClass} />
         </Field>
+        {sector === 'farm' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Categoría">
+              <select value={form.category} onChange={set('category')} className={inputClass}>
+                <option value="">Elegí una categoría...</option>
+                {FARM_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.emoji} {cat.label}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Sitio web">
+              <input type="url" value={form.website} onChange={set('website')} placeholder="https://..." className={inputClass} />
+            </Field>
+          </div>
+        )}
         <div>
           <span className="block text-xs font-medium text-muted mb-1.5">Estado</span>
           <div className="flex flex-wrap gap-2">

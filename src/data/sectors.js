@@ -1,5 +1,5 @@
 // Metadatos de cada rubro y de los estados, compartidos por todas las vistas.
-import { Wine, Hotel, Fingerprint } from 'lucide-react';
+import { Wine, Tractor, Hotel, Fingerprint } from 'lucide-react';
 import { COUNTRIES } from './countries';
 
 export const SECTORS = {
@@ -17,6 +17,20 @@ export const SECTORS = {
     seasonField: 'harvestStart',
     seasonLabel: 'Inicio de vendimia',
     seasonPlaceholder: 'ej. "finales de agosto"',
+  },
+  farm: {
+    id: 'farm',
+    label: 'Farm',
+    short: 'Farm',
+    icon: Tractor,
+    bg: 'bg-farm',
+    text: 'text-farm',
+    tint: 'bg-farm/10',
+    hex: '#3F7D3A',
+    nameLabel: 'Farm / empresa',
+    seasonField: 'season',
+    seasonLabel: 'Temporada / cosecha',
+    seasonPlaceholder: 'ej. "Feb–Abr (cosecha)"',
   },
   housekeeping: {
     id: 'housekeeping',
@@ -48,7 +62,7 @@ export const SECTORS = {
   },
 };
 
-export const SECTOR_IDS = ['winery', 'housekeeping', 'kyc'];
+export const SECTOR_IDS = ['winery', 'farm', 'housekeeping', 'kyc'];
 
 // Los valores guardados en Firestore siguen en inglés; acá solo cambia lo que se muestra.
 export const STATUS_META = {

@@ -47,7 +47,7 @@ service cloud.firestore {
     }
 
     // ==================== DATOS EXISTENTES: SOLO ADMIN ====================
-    // Catálogo (wineries, housekeeping, kyc), templates, subjects, config, members...
+    // Catálogo (wineries, farms, housekeeping, kyc), templates, subjects, config, members...
     // Igual que antes de las invitaciones. Se excluye /users para que ni el admin
     // lea las notas privadas de los invitados.
     match /{collection}/{document=**} {
@@ -82,7 +82,7 @@ service cloud.firestore {
         allow read, delete: if isOwner(email);
         allow create, update: if isOwner(email)
           && request.resource.data.keys().hasOnly(['sector', 'companyId', 'status', 'notes', 'hidden', 'name', 'country', 'location', 'email', 'updatedAt'])
-          && request.resource.data.sector in ['winery', 'housekeeping', 'kyc']
+          && request.resource.data.sector in ['winery', 'farm', 'housekeeping', 'kyc']
           && (isAdmin() || request.resource.data.sector in memberSectors())
           && appId == request.resource.data.sector + '_' + string(request.resource.data.companyId)
           && request.resource.data.status in ['Pending', 'Sent', 'Replied', 'Interview', 'Offer', 'Rejected']
@@ -98,7 +98,7 @@ service cloud.firestore {
       match /templates/{templateId} {
         allow read, delete: if isOwner(email);
         allow create, update: if isOwner(email)
-          && templateId in ['winery-email', 'housekeeping-email', 'kyc-email', 'winery-cover-letter', 'housekeeping-cover-letter', 'kyc-cover-letter']
+          && templateId in ['winery-email', 'farm-email', 'farm-agency-email', 'housekeeping-email', 'kyc-email', 'winery-cover-letter', 'farm-cover-letter', 'farm-agency-cover-letter', 'housekeeping-cover-letter', 'kyc-cover-letter']
           && request.resource.data.keys().hasOnly(['content', 'updatedAt'])
           && shortString(request.resource.data.content, 20000);
       }
@@ -108,7 +108,7 @@ service cloud.firestore {
         allow read, delete: if isOwner(email);
         allow create, update: if isOwner(email)
           && request.resource.data.keys().hasOnly(['sector', 'text', 'createdAt'])
-          && request.resource.data.sector in ['winery', 'housekeeping', 'kyc']
+          && request.resource.data.sector in ['winery', 'farm', 'farm-agency', 'housekeeping', 'kyc']
           && shortString(request.resource.data.text, 300);
       }
 
@@ -120,7 +120,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name', 'kind', 'sector', 'size', 'chunks', 'contentType', 'createdAt'])
           && shortString(request.resource.data.name, 200)
           && request.resource.data.kind in ['resume', 'cover', 'other']
-          && request.resource.data.sector in ['winery', 'housekeeping', 'kyc', 'all']
+          && request.resource.data.sector in ['winery', 'farm', 'housekeeping', 'kyc', 'all']
           && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 6291456
           && request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 10
           && request.resource.data.contentType == 'application/pdf';

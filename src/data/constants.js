@@ -56,3 +56,30 @@ export function isRecentlyAdded(createdAt, days = NEW_BADGE_DAYS) {
   if (Number.isNaN(ms)) return false;
   return Date.now() - ms < days * 24 * 60 * 60 * 1000;
 }
+
+// Categorías del rubro Farm (colección `farms`, campo `category`).
+// 'labour-hire' = agencias que tercerizan la contratación (Agri Labour, etc.):
+// se muestran como "Agencia" y usan su propio template de email ('farm-agency').
+export const FARM_CATEGORIES = [
+  { id: 'labour-hire', label: 'Agencias', emoji: '🤝', pill: 'bg-fuchsia-50 text-fuchsia-700' },
+  { id: 'almonds', label: 'Almendras', emoji: '🌰', pill: 'bg-amber-50 text-amber-800' },
+  { id: 'nuts', label: 'Frutos secos', emoji: '🥜', pill: 'bg-orange-50 text-orange-800' },
+  { id: 'grains', label: 'Granos', emoji: '🌾', pill: 'bg-yellow-50 text-yellow-800' },
+  { id: 'sugar', label: 'Azúcar', emoji: '🎋', pill: 'bg-lime-50 text-lime-800' },
+  { id: 'citrus', label: 'Cítricos', emoji: '🍊', pill: 'bg-orange-50 text-orange-700' },
+  { id: 'fruit', label: 'Fruta', emoji: '🍎', pill: 'bg-red-50 text-red-700' },
+  { id: 'berries', label: 'Berries', emoji: '🫐', pill: 'bg-indigo-50 text-indigo-700' },
+  { id: 'tropical', label: 'Tropical', emoji: '🍌', pill: 'bg-yellow-50 text-yellow-700' },
+  { id: 'grapes', label: 'Uva de mesa', emoji: '🍇', pill: 'bg-purple-50 text-purple-700' },
+  { id: 'vegetables', label: 'Verduras', emoji: '🥦', pill: 'bg-green-50 text-green-700' },
+  { id: 'cotton', label: 'Algodón', emoji: '☁️', pill: 'bg-slate-100 text-slate-700' },
+  { id: 'other', label: 'Otros', emoji: '🚜', pill: 'bg-slate-100 text-slate-600' },
+];
+
+export const getFarmCategory = (id) =>
+  FARM_CATEGORIES.find((c) => c.id === id) || FARM_CATEGORIES[FARM_CATEGORIES.length - 1];
+
+// Clave de template/asuntos para una empresa: las agencias de labour hire de Farm usan
+// 'farm-agency' (el mensaje es otro: ofrecerse para cualquier farm o región).
+export const getTemplateKey = (sector, company) =>
+  sector === 'farm' && company?.category === 'labour-hire' ? 'farm-agency' : sector;

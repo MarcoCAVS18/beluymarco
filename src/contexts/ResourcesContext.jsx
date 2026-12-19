@@ -30,7 +30,8 @@ import { ResourcesContext } from './resourcesContext';
 // templates, asuntos y documentos.
 //  - Admin: lo de siempre (templates/subjects globales y los CVs de config/app).
 //  - Invitado: todo dentro de /users/{su-email}, cargado por él.
-const SECTORS = ['winery', 'housekeeping', 'kyc'];
+// 'farm-agency' no es un rubro: es el template/asuntos de las agencias de labour hire de Farm
+const SECTORS = ['winery', 'farm', 'farm-agency', 'housekeeping', 'kyc'];
 const emptyTemplates = () => Object.fromEntries(SECTORS.map((s) => [s, { email: '', coverLetter: '' }]));
 
 export const ResourcesProvider = ({ children }) => {
@@ -166,7 +167,15 @@ export const ResourcesProvider = ({ children }) => {
   );
 
   // CVs que se adjuntan al escribirle a una empresa de este rubro
-  const resumesFor = useCallback((sector) => files.filter((f) => f.kind === 'resume' && (f.sector === sector || f.sector === 'all')), [files]);
+  // Farm usa los CVs de Winery mientras no haya CVs propios de Farm.
+  const resumesFor = useCallback(
+    (sector) => {
+      const pick = (s) => files.filter((f) => f.kind === 'resume' && (f.sector === s || f.sector === 'all'));
+      const list = pick(sector);
+      return sector === 'farm' && !list.some((f) => f.sector === 'farm') ? pick('winery') : list;
+    },
+    [files]
+  );
 
   const attachmentsFor = useCallback(
     async (sector) =>

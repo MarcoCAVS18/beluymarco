@@ -6,6 +6,8 @@ const DEFAULT_SUBJECTS = {
   winery: 'Experienced Cellar Hand Couple (5 Vintages) - Belu & Marco',
   housekeeping: 'Hospitality Couple Team (Housekeeping & Barista) - Belu & Marco',
   kyc: 'KYC Analyst Application - Belu & Marco',
+  farm: 'Hardworking Couple Available for Farm & Harvest Work - Belu & Marco',
+  'farm-agency': 'Couple Available for Farm / Harvest Placements Anywhere in Australia - Belu & Marco',
 };
 
 // Inserta el nombre de la empresa destinataria en el template. Soporta dos

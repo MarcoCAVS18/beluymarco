@@ -17,6 +17,10 @@ const STARTERS = {
     subject: 'Vintage / Cellar Hand position - {nombre}',
     body: "Hi {company} Team,\n\nI hope you are doing well.\n\nMy name is {nombre} and I'm writing to see if you have any vintage or cellar hand positions available.\n\nI'm reliable, hardworking and ready to start. Please find my CV attached.\n\nThank you for your time!\n\n{firma}",
   },
+  farm: {
+    subject: 'Farm / harvest work - {nombre}',
+    body: "Hi {company} Team,\n\nI hope you are doing well.\n\nMy name is {nombre} and I'm writing to see if you have any seasonal farm or harvest positions available (picking, packing, pruning or general farm hand).\n\nI'm reliable, hardworking and ready to start. Please find my CV attached.\n\nThank you for your time!\n\n{firma}",
+  },
   kyc: {
     subject: 'KYC Analyst application - {nombre}',
     body: "Hi {company} Team,\n\nMy name is {nombre} and I'm interested in remote KYC / compliance analyst roles at your company.\n\nPlease find my CV attached. I'd be happy to talk about how I can help your team.\n\nKind regards,\n\n{firma}",

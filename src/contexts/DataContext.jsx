@@ -7,9 +7,11 @@ import {
   updateWinery,
   updateHousekeeping,
   updateKyc,
+  updateFarm,
   createWinery,
   createHousekeeping,
   createKyc,
+  createFarm,
   getConfig,
 } from '../firebase/services';
 import { getCatalogCountry, getCatalogStats, saveCatalogStats, getApplications, saveApplication, appId } from '../firebase/memberServices';
@@ -30,6 +32,7 @@ import { DataContext } from './dataContext';
 //    (/users/{email}/applications); acá se superponen sobre cada empresa.
 const API = {
   winery: { col: 'wineries', update: updateWinery, create: createWinery },
+  farm: { col: 'farms', update: updateFarm, create: createFarm },
   housekeeping: { col: 'housekeeping', update: updateHousekeeping, create: createHousekeeping },
   kyc: { col: 'kyc', update: updateKyc, create: createKyc },
 };

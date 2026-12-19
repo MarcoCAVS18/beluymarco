@@ -16,7 +16,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./config";
 
-// ==================== EMPRESAS (wineries / housekeeping / kyc) ====================
+// ==================== EMPRESAS (wineries / farms / housekeeping / kyc) ====================
 // Las colecciones crecen a miles de documentos, asi que NUNCA se leen enteras:
 // se trae por pais (where country == X, sin orderBy para no pedir indice compuesto)
 // y se ordena por id en el cliente.
@@ -93,6 +93,8 @@ export const updateWinery = (id, data) => updateCompany("wineries", id, data);
 export const createWinery = (data) => createCompany("wineries", data);
 export const updateHousekeeping = (id, data) => updateCompany("housekeeping", id, data);
 export const createHousekeeping = (data) => createCompany("housekeeping", data);
+export const updateFarm = (id, data) => updateCompany("farms", id, data);
+export const createFarm = (data) => createCompany("farms", data);
 export const updateKyc = (id, data) => updateCompany("kyc", id, data);
 export const createKyc = (data) => createCompany("kyc", data);
 
