@@ -6,6 +6,7 @@ import { useResources } from '../hooks/useResources';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useFirebaseData';
 import { SECTORS } from '../data/sectors';
+import { isCouple } from '../utils/profile';
 
 // Modelos para arrancar (en inglés porque van a empresas de afuera); cada uno lo edita
 const STARTERS = {
@@ -24,6 +25,26 @@ const STARTERS = {
   kyc: {
     subject: 'KYC Analyst application - {nombre}',
     body: "Hi {company} Team,\n\nMy name is {nombre} and I'm interested in remote KYC / compliance analyst roles at your company.\n\nPlease find my CV attached. I'd be happy to talk about how I can help your team.\n\nKind regards,\n\n{firma}",
+  },
+};
+
+// Lo mismo para perfiles de pareja: {nombre} se completa con los dos ("Martín & Ana")
+const COUPLE_STARTERS = {
+  housekeeping: {
+    subject: 'Housekeeping positions (couple) - {nombre}',
+    body: "Hi {company} Team,\n\nI hope you are doing well.\n\nWe are {nombre}, a couple looking for housekeeping positions for the upcoming season. We would love to work together at your property, but we are also happy to be considered individually.\n\nWe are reliable, hardworking and available to start soon. Please find both of our CVs attached.\n\nThank you for your time!\n\n{firma}",
+  },
+  winery: {
+    subject: 'Vintage / Cellar Hand positions (couple) - {nombre}',
+    body: "Hi {company} Team,\n\nI hope you are doing well.\n\nWe are {nombre}, a couple writing to see if you have any vintage or cellar hand positions available for two people.\n\nWe are reliable, hardworking and ready to start. Please find both of our CVs attached.\n\nThank you for your time!\n\n{firma}",
+  },
+  farm: {
+    subject: 'Farm / harvest work (couple) - {nombre}',
+    body: "Hi {company} Team,\n\nI hope you are doing well.\n\nWe are {nombre}, a couple looking for seasonal farm or harvest work (picking, packing, pruning or general farm hand). We would love to work together, but we are also happy to be considered individually.\n\nWe are reliable, hardworking and ready to start. Please find both of our CVs attached.\n\nThank you for your time!\n\n{firma}",
+  },
+  kyc: {
+    subject: 'KYC Analyst applications - {nombre}',
+    body: "Hi {company} Team,\n\nWe are {nombre} and we are both interested in remote KYC / compliance analyst roles at your company.\n\nPlease find our CVs attached. We'd be happy to talk about how we can help your team.\n\nKind regards,\n\n{firma}",
   },
 };
 
@@ -73,7 +94,11 @@ const Onboarding = () => {
         {step === 1 && (
           <>
             <h1 className="text-3xl font-bold leading-tight">Tus documentos</h1>
-            <p className="text-muted mt-2 mb-6">Subí tu CV en PDF. Se adjunta solo cada vez que le escribas a una empresa.</p>
+            <p className="text-muted mt-2 mb-6">
+              {isCouple(profile)
+                ? 'Subí el CV de cada uno en PDF y elegí de quién es. Los dos se adjuntan solos cada vez que le escriban a una empresa.'
+                : 'Subí tu CV en PDF. Se adjunta solo cada vez que le escribas a una empresa.'}
+            </p>
             <DocumentsManager sectors={sectors} compact />
             <Nav onBack={() => setStep(0)} onNext={() => setStep(2)} nextLabel="Seguir" />
           </>
@@ -102,14 +127,15 @@ const Nav = ({ onBack, onNext, nextLabel, nextDisabled, busy }) => (
 );
 
 const TemplatesStep = ({ sectors, onBack, onNext }) => {
-  const { templates, saveTemplate, subjects, addSubject } = useResources();
+  const { templates, saveTemplate, subjects, addSubject, profile } = useResources();
+  const starters = isCouple(profile) ? COUPLE_STARTERS : STARTERS;
   const [drafts, setDrafts] = useState(() =>
     Object.fromEntries(
       sectors.map((s) => [
         s,
         {
-          body: templates[s]?.email || STARTERS[s].body,
-          subject: subjects.find((x) => x.sector === s)?.text || STARTERS[s].subject,
+          body: templates[s]?.email || starters[s].body,
+          subject: subjects.find((x) => x.sector === s)?.text || starters[s].subject,
         },
       ])
     )
@@ -140,7 +166,7 @@ const TemplatesStep = ({ sectors, onBack, onNext }) => {
       <h1 className="text-3xl font-bold leading-tight">Tu email</h1>
       <p className="text-muted mt-2 mb-2">Es el mensaje que va a cada empresa. Te dejamos un modelo: cambialo como quieras.</p>
       <p className="text-xs text-muted mb-5">
-        <Sparkles size={12} className="inline -mt-0.5" /> {'{company}'} se cambia por el nombre de la empresa, y {'{nombre}'} y {'{firma}'} por los de tu perfil.
+        <Sparkles size={12} className="inline -mt-0.5" /> {'{company}'} se cambia por el nombre de la empresa, y {'{nombre}'} y {'{firma}'} por los de tu perfil{isCouple(profile) ? ' ({nombre} lleva los dos nombres)' : ''}.
       </p>
       {sectors.length > 1 && (
         <div className="flex gap-1 bg-card border border-line rounded-2xl p-1 mb-4">

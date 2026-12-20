@@ -9,6 +9,7 @@ import { useResources } from '../hooks/useResources';
 import { SECTORS, ACTIVE_STATUSES, countryName, displayPlace } from '../data/sectors';
 import { isRecentlyAdded } from '../data/constants';
 import { normalizeText } from '../utils/geo';
+import { greetingName, isCouple } from '../utils/profile';
 
 const HomeView = ({ goToCompanies, goToResources, goToAdmin, onOpenCompany }) => {
   const { data, counts, statusCounts, conversations: convBySector, selected, sectors } = useData();
@@ -89,15 +90,17 @@ const HomeView = ({ goToCompanies, goToResources, goToAdmin, onOpenCompany }) =>
   const loadedCountries = sectors.reduce((n, id) => n + selected[id].length, 0);
 
   // Saludo con el nombre del perfil (el admin sigue siendo "Marco y Belu")
-  const name = profile?.displayName || (user?.displayName || '').split(' ')[0] || '';
+  const name = greetingName(profile) || (user?.displayName || '').split(' ')[0] || '';
   const initials = isAdmin
     ? 'MB'
-    : name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0].toUpperCase())
-        .join('') || '?';
+    : isCouple(profile)
+      ? `${profile.displayName.trim()[0] || ''}${profile.partnerName.trim()[0] || ''}`.toUpperCase()
+      : name
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join('') || '?';
 
   return (
     <div className="space-y-7">

@@ -8,6 +8,7 @@ import SectorToggle from './SectorToggle';
 import DocumentsManager from './DocumentsManager';
 import ProfileForm from './ProfileForm';
 import Sheet from './ui/Sheet';
+import { greetingName } from '../utils/profile';
 
 const handleDownload = (docPath, filename) => {
   downloadDocument(docPath, filename).catch((error) => {
@@ -253,7 +254,7 @@ const ResourcesView = ({ sector, setSector }) => {
             <UserRound size={20} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold truncate">{profile?.displayName || 'Tu perfil'}</span>
+            <span className="block font-semibold truncate">{greetingName(profile) || 'Tu perfil'}</span>
             <span className="block text-xs text-muted truncate">{profile?.signature ? profile.signature.split('\n')[0] : 'Nombre, firma y teléfono de tus emails'}</span>
           </span>
           <Edit3 size={16} className="text-muted" />

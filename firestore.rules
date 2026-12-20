@@ -67,11 +67,14 @@ service cloud.firestore {
 
     // ==================== DATOS DE CADA USUARIO ====================
     match /users/{email} {
-      // Perfil: nombre para el saludo, firma, teléfono y si terminó el paso a paso
+      // Perfil: nombre para el saludo, firma, teléfono, si aplica en pareja (y el nombre de la pareja)
+      // y si terminó el paso a paso
       allow read, delete: if isOwner(email);
       allow create, update: if isOwner(email)
-        && request.resource.data.keys().hasOnly(['displayName', 'greeting', 'signature', 'phone', 'onboarded', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'partnerName', 'couple', 'greeting', 'signature', 'phone', 'onboarded', 'createdAt', 'updatedAt'])
         && shortString(request.resource.data.get('displayName', ''), 80)
+        && shortString(request.resource.data.get('partnerName', ''), 80)
+        && request.resource.data.get('couple', false) is bool
         && shortString(request.resource.data.get('greeting', ''), 120)
         && shortString(request.resource.data.get('signature', ''), 500)
         && shortString(request.resource.data.get('phone', ''), 60)
@@ -117,9 +120,10 @@ service cloud.firestore {
       match /files/{fileId} {
         allow read, delete: if isOwner(email);
         allow create, update: if isOwner(email)
-          && request.resource.data.keys().hasOnly(['name', 'kind', 'sector', 'size', 'chunks', 'contentType', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['name', 'kind', 'sector', 'person', 'size', 'chunks', 'contentType', 'createdAt'])
           && shortString(request.resource.data.name, 200)
           && request.resource.data.kind in ['resume', 'cover', 'other']
+          && request.resource.data.get('person', 'me') in ['me', 'partner']
           && request.resource.data.sector in ['winery', 'farm', 'housekeeping', 'kyc', 'all']
           && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 6291456
           && request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 10

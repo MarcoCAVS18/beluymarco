@@ -3,6 +3,7 @@ import { FileText, Upload, Trash2, Download, Loader2 } from 'lucide-react';
 import { useResources } from '../hooks/useResources';
 import { MAX_FILE_BYTES, MAX_TOTAL_BYTES } from '../firebase/memberServices';
 import { SECTORS } from '../data/sectors';
+import { isCouple, personName } from '../utils/profile';
 
 const KINDS = { resume: 'CV', cover: 'Cover letter', other: 'Otro documento' };
 
@@ -23,10 +24,14 @@ const downloadBase64 = (name, base64) => {
 
 // Subir y manejar los PDFs propios (invitados). `sectors`: rubros habilitados.
 const DocumentsManager = ({ sectors, defaultKind = 'resume', compact = false }) => {
-  const { files, uploadFile, removeFile, fileBase64 } = useResources();
+  const { files, uploadFile, removeFile, fileBase64, profile } = useResources();
+  const couple = isCouple(profile);
   const input = useRef(null);
   const [kind, setKind] = useState(defaultKind);
   const [sector, setSector] = useState('all');
+  const [person, setPerson] = useState('me');
+  // En pareja, cada CV dice de quién es (los dos se adjuntan igual)
+  const tagPerson = couple && kind === 'resume';
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -49,7 +54,7 @@ const DocumentsManager = ({ sectors, defaultKind = 'resume', compact = false }) 
     }
     try {
       setProgress(0);
-      await uploadFile(file, { kind, sector }, setProgress);
+      await uploadFile(file, { kind, sector, ...(tagPerson ? { person } : {}) }, setProgress);
     } catch (err) {
       console.error('Error subiendo PDF:', err);
       setError('No se pudo subir el archivo. Revisá tu conexión y probá de nuevo.');
@@ -93,7 +98,8 @@ const DocumentsManager = ({ sectors, defaultKind = 'resume', compact = false }) 
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium truncate">{f.name}</div>
                 <div className="text-xs text-muted">
-                  {KINDS[f.kind]} · {f.sector === 'all' ? 'todos los rubros' : SECTORS[f.sector]?.label} · {prettySize(f.size)}
+                  {KINDS[f.kind]}
+                  {couple && f.person ? ` de ${personName(profile, f.person)}` : ''} · {f.sector === 'all' ? 'todos los rubros' : SECTORS[f.sector]?.label} · {prettySize(f.size)}
                 </div>
               </div>
               {busy === f.id ? (
@@ -130,6 +136,12 @@ const DocumentsManager = ({ sectors, defaultKind = 'resume', compact = false }) 
               </option>
             ))}
           </select>
+          {tagPerson && (
+            <select value={person} onChange={(e) => setPerson(e.target.value)} className="col-span-2 bg-surface border border-line rounded-xl px-3 py-2.5 text-sm outline-none" aria-label="De quién es el CV">
+              <option value="me">CV de {personName(profile, 'me')}</option>
+              <option value="partner">CV de {personName(profile, 'partner')}</option>
+            </select>
+          )}
         </div>
         <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" onChange={pick} />
         <button
@@ -146,7 +158,7 @@ const DocumentsManager = ({ sectors, defaultKind = 'resume', compact = false }) 
           </div>
         )}
         {error && <p className="text-sm text-red-700 bg-red-50 rounded-xl p-3">{error}</p>}
-        <p className="text-xs text-muted">Los CVs se adjuntan solos cuando enviás un email. Usaste {Math.round((used / MAX_TOTAL_BYTES) * 100)}% de tu espacio.</p>
+        <p className="text-xs text-muted">{couple ? 'Subí el CV de cada uno: los dos se adjuntan solos cuando enviás un email.' : 'Los CVs se adjuntan solos cuando enviás un email.'} Usaste {Math.round((used / MAX_TOTAL_BYTES) * 100)}% de tu espacio.</p>
       </div>
     </div>
   );

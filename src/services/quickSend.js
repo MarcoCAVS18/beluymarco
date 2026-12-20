@@ -2,12 +2,14 @@
 // modal de envío: template del rubro con el saludo personalizado, el primer asunto
 // guardado (o el default) y los CVs del rubro adjuntos.
 // Además de {company}, el template acepta {nombre}, {firma} y {telefono} del perfil.
+// En un perfil de pareja, {nombre} son los dos nombres ("Martín & Ana").
 import { personalizeGreeting, getDefaultSubject } from '../utils/emailUtils';
 import { getTemplateKey } from '../data/constants';
+import { fullName } from '../utils/profile';
 
 const fillProfile = (text, profile) =>
   (text || '')
-    .replace(/\{\{?\s*nombre\s*\}\}?/gi, profile?.displayName || '')
+    .replace(/\{\{?\s*nombre\s*\}\}?/gi, fullName(profile))
     .replace(/\{\{?\s*firma\s*\}\}?/gi, profile?.signature || '')
     .replace(/\{\{?\s*tel[eé]fono\s*\}\}?/gi, profile?.phone || '');
 

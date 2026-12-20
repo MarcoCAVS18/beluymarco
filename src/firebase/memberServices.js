@@ -120,7 +120,8 @@ export const listFiles = async (email) => {
 };
 
 // `onProgress(0..1)` para la barra de progreso
-export const uploadFile = async (email, file, { kind, sector }, onProgress) => {
+// `person` ('me' | 'partner') solo en perfiles de pareja: de quién es el CV
+export const uploadFile = async (email, file, { kind, sector, person }, onProgress) => {
   const data = await toBase64(file);
   const parts = [];
   for (let i = 0; i < data.length; i += CHUNK_CHARS) parts.push(data.slice(i, i + CHUNK_CHARS));
@@ -140,6 +141,7 @@ export const uploadFile = async (email, file, { kind, sector }, onProgress) => {
     name: file.name.slice(0, 200),
     kind,
     sector,
+    ...(person ? { person } : {}),
     size: file.size,
     chunks: parts.length,
     contentType: 'application/pdf',
